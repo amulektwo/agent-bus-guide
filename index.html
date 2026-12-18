@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Agent Bus" />
+<meta name="theme-color" content="#0b0d12" />
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+<link rel="icon" type="image/png" href="./apple-touch-icon.png" />
+<title>Seat 0 Command Guide — Agent Bus</title>
+<style>
+  :root {
+    --bg: #0b0d12;
+    --bg-elev: #121620;
+    --bg-card: #161b27;
+    --bg-card-hover: #1c2333;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --text: #f3f5f9;
+    --text-muted: #98a2b3;
+    --text-dim: #667085;
+    --gold: #f5b942;
+    --gold-soft: rgba(245, 185, 66, 0.14);
+    --cyan: #38bdf8;
+    --cyan-soft: rgba(56, 189, 248, 0.14);
+    --emerald: #34d399;
+    --emerald-soft: rgba(52, 211, 153, 0.14);
+    --violet: #a78bfa;
+    --violet-soft: rgba(167, 139, 250, 0.14);
+    --amber: #fb923c;
+    --amber-soft: rgba(251, 146, 60, 0.14);
+    --rose: #fb7185;
+    --rose-soft: rgba(251, 113, 133, 0.14);
+    --radius: 16px;
+    --radius-sm: 10px;
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", sans-serif;
+    --mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    min-height: 100vh;
+    max-width: 100%;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(60% 45% at 15% 0%, rgba(245, 185, 66, 0.08), transparent 70%),
+      radial-gradient(50% 40% at 85% 10%, rgba(56, 189, 248, 0.08), transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 16px 16px 110px;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  @media (min-width: 768px) {
+    .app { padding: 20px 24px 110px; }
+  }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.9em;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  /* Top Chrome */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    background: rgba(18, 22, 32, 0.88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--gold), #e08e26);
+    color: #0b0d12;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+    font-size: 15px;
+    letter-spacing: -0.02em;
+    flex-shrink: 0;
+  }
+  .brand-title { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+  .brand-sub { font-size: 12px; color: var(--text-muted); }
+
+  .nav-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  @media (min-width: 900px) {
+    .nav-pills { width: auto; }
+  }
+  .nav-pill {
+    min-height: 44px;
+    min-width: 44px;
+    border: 1px solid transparent;
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--text-muted);
+    padding: 10px 13px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    font-family: var(--font);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .nav-pill:hover {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.07);
+  }
+  .nav-pill.active {
+    background: var(--gold-soft);
+    color: var(--gold);
+    border-color: rgba(245, 185, 66, 0.35);
+  }
+
+  /* Slide Container */
+  .slide { display: none; animation: fadeUp 0.28s ease; min-width: 0; }
+  .slide.active { display: block; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+    background: var(--gold-soft);
+    padding: 6px 12px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+  }
+  h1 {
+    font-size: clamp(26px, 4.5vw, 44px);
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    font-weight: 800;
+    margin-bottom: 14px;
+  }
+  h2 {
+    font-size: clamp(22px, 3.2vw, 32px);
+    line-height: 1.16;
+    letter-spacing: -0.025em;
+    font-weight: 800;
+    margin-bottom: 10px;
+  }
+  .lead {
+    font-size: 15.5px;
+    line-height: 1.6;
+    color: var(--text-muted);
+    max-width: 760px;
+    margin-bottom: 24px;
+  }
+
+  /* Responsive Grids (zero overflow at 390px) */
+  .grid-2 { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  @media (min-width: 768px) {
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    min-width: 0;
+  }
+  .card h3 { font-size: 16px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.01em; }
+  .card p { font-size: 14px; line-height: 1.55; color: var(--text-muted); }
+
+  /* Slide 1 Hero Comparison */
+  .compare-box {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  @media (min-width: 768px) {
+    .compare-box { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .compare-card {
+    border-radius: var(--radius);
+    padding: 20px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    min-width: 0;
+  }
+  .compare-card.old {
+    border-color: rgba(251, 113, 133, 0.25);
+    background: linear-gradient(180deg, rgba(251, 113, 133, 0.06), var(--bg-card));
+  }
+  .compare-card.new {
+    border-color: rgba(52, 211, 153, 0.35);
+    background: linear-gradient(180deg, rgba(52, 211, 153, 0.08), var(--bg-card));
+  }
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .tag.rose { background: var(--rose-soft); color: var(--rose); }
+  .tag.emerald { background: var(--emerald-soft); color: var(--emerald); }
+  .tag.gold { background: var(--gold-soft); color: var(--gold); }
+  .tag.cyan { background: var(--cyan-soft); color: var(--cyan); }
+  .tag.violet { background: var(--violet-soft); color: var(--violet); }
+  .tag.amber { background: var(--amber-soft); color: var(--amber); }
+
+  .bullet-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+  .bullet-list li { display: flex; gap: 10px; font-size: 14px; line-height: 1.5; color: var(--text-muted); }
+  .bullet-list li strong { color: var(--text); }
+
+  .pillars { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 768px) {
+    .pillars { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  .pillar {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+  }
+  .pillar-num { font-family: var(--mono); font-size: 12px; color: var(--gold); margin-bottom: 6px; }
+
+  /* Slide 2 Interactive Seat Map */
+  .seat-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (min-width: 860px) {
+    .seat-layout { grid-template-columns: 1.15fr 0.85fr; }
+  }
+  .seat-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  @media (min-width: 560px) {
+    .seat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .seat-btn {
+    min-height: 76px;
+    text-align: left;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    cursor: pointer;
+    color: var(--text);
+    font-family: var(--font);
+    transition: all 0.18s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+  }
+  .seat-btn:hover { background: var(--bg-card-hover); border-color: var(--border-strong); }
+  .seat-btn.selected {
+    border-color: var(--gold);
+    background: linear-gradient(135deg, rgba(245, 185, 66, 0.12), var(--bg-card));
+    box-shadow: 0 0 0 1px rgba(245, 185, 66, 0.3);
+  }
+  .seat-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .seat-name { font-size: 15px; font-weight: 700; }
+  .status-dot {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .status-live { background: var(--emerald-soft); color: var(--emerald); }
+  .status-ready { background: var(--cyan-soft); color: var(--cyan); }
+  .status-benched { background: var(--amber-soft); color: var(--amber); }
+  .status-boss { background: var(--gold-soft); color: var(--gold); }
+  .seat-role { font-size: 13px; color: var(--text-muted); line-height: 1.4; }
+
+  .seat-detail {
+    background: var(--bg-elev);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 20px;
+    min-width: 0;
+  }
+  @media (min-width: 860px) {
+    .seat-detail { position: sticky; top: 20px; }
+  }
+  .detail-section { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+  .detail-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+  }
+  .detail-text { font-size: 14px; line-height: 1.55; color: var(--text-muted); }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .chip {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    padding: 5px 9px;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text);
+    border: 1px solid var(--border);
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  /* Slide 3 Flow Simulator */
+  .sim-controls { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; align-items: center; }
+  .btn {
+    min-height: 44px;
+    min-width: 44px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-card);
+    color: var(--text);
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: var(--font);
+    transition: all 0.16s ease;
+  }
+  .btn:hover { background: var(--bg-card-hover); }
+  .btn.primary { background: var(--gold); color: #0b0d12; border-color: var(--gold); }
+  .btn.primary:hover { filter: brightness(1.08); }
+
+  .flow-track { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 18px; }
+  @media (min-width: 640px) {
+    .flow-track { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 960px) {
+    .flow-track { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  .flow-step {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.22s ease;
+    opacity: 0.6;
+    text-align: left;
+    color: var(--text);
+    font-family: var(--font);
+    min-height: 120px;
+  }
+  .flow-step.done { opacity: 0.92; border-color: rgba(52, 211, 153, 0.35); }
+  .flow-step.active {
+    opacity: 1;
+    border-color: var(--gold);
+    background: linear-gradient(180deg, rgba(245, 185, 66, 0.12), var(--bg-card));
+  }
+  .step-num { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--gold); margin-bottom: 6px; }
+  .step-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .step-actor { font-size: 12px; color: var(--cyan); font-weight: 600; margin-bottom: 8px; }
+  .step-desc { font-size: 13px; color: var(--text-muted); line-height: 1.45; }
+
+  .sim-inspector {
+    background: #0e1118;
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    padding: 16px 18px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: #d0d8e8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .sim-inspector .dim { color: var(--text-dim); }
+  .sim-inspector .ok { color: var(--emerald); }
+  .sim-inspector .hi { color: var(--gold); }
+  .sim-inspector .cy { color: var(--cyan); }
+
+  /* Slide 4 Diagram */
+  .diagram-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+    padding: 14px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px dashed var(--border-strong);
+  }
+  .node {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border-strong);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .arrow { color: var(--gold); font-weight: 800; font-size: 16px; }
+
+  /* Slide 5 Interactive Command Router */
+  .scenario-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 18px; }
+  @media (min-width: 640px) {
+    .scenario-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 960px) {
+    .scenario-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  .scenario-btn {
+    min-height: 52px;
+    text-align: left;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    width: 100%;
+  }
+  .scenario-btn:hover { background: var(--bg-card-hover); }
+  .scenario-btn.active { border-color: var(--cyan); background: var(--cyan-soft); color: #fff; }
+  .router-output {
+    background: var(--bg-elev);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  .prompt-box {
+    margin-top: 12px;
+    background: #0a0c11;
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 14px;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--emerald);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-wrap: anywhere;
+  }
+  @media (min-width: 640px) {
+    .prompt-box { flex-direction: row; justify-content: space-between; align-items: flex-start; }
+  }
+  .copy-btn {
+    min-height: 44px;
+    min-width: 84px;
+    flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: 9px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: var(--font);
+  }
+  .copy-btn:hover { background: rgba(255, 255, 255, 0.16); }
+
+  /* Slide 6 Responsive Coordinate Cards / Table */
+  .coord-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  @media (min-width: 768px) {
+    .coord-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .coord-item {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+  .coord-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .coord-name { font-size: 14px; font-weight: 700; }
+  .coord-meta { font-size: 12.5px; color: var(--text-muted); }
+  .coord-id {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--cyan);
+    background: rgba(56, 189, 248, 0.09);
+    padding: 5px 8px;
+    border-radius: 6px;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  /* Bottom Slide Controls */
+  .deck-footer {
+    position: fixed;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px;
+    background: rgba(18, 22, 32, 0.94);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  }
+  .deck-footer button {
+    min-height: 44px;
+    min-width: 84px;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: var(--font);
+  }
+  .deck-footer button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.16); }
+  .deck-footer button:disabled { opacity: 0.35; cursor: not-allowed; }
+  .progress-text {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text-muted);
+    min-width: 58px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">S0</div>
+      <div>
+        <div class="brand-title">Seat 0 Command Guide</div>
+        <div class="brand-sub">Your Agent Bus — Interactive Mastery Deck</div>
+      </div>
+    </div>
+    <nav class="nav-pills" id="navPills" aria-label="Deck Navigation">
+      <button class="nav-pill active" data-slide="0">1. Big Picture</button>
+      <button class="nav-pill" data-slide="1">2. Your Seats</button>
+      <button class="nav-pill" data-slide="2">3. Job Flow</button>
+      <button class="nav-pill" data-slide="3">4. The Asterisk</button>
+      <button class="nav-pill" data-slide="4">5. Who to Talk To</button>
+      <button class="nav-pill" data-slide="5">6. Laws &amp; Map</button>
+    </nav>
+  </header>
+
+  <!-- SLIDE 1: BIG PICTURE -->
+  <section class="slide active" data-index="0">
+    <span class="eyebrow">Slide 1 of 6 · The Shift</span>
+    <h1>You Are No Longer the Human Courier.</h1>
+    <p class="lead">
+      Before today, you had to copy-paste between seven different AI apps to move one project forward. Now your entire fleet shares <strong>one cloud post office</strong> and <strong>one live scoreboard</strong> — and you sit at <strong>Seat 0</strong>.
+    </p>
+
+    <div class="compare-box">
+      <div class="compare-card old">
+        <span class="tag rose">Old Way · What Died Today</span>
+        <h3>Jason as the "Human Bus"</h3>
+        <ul class="bullet-list">
+          <li><span>✕</span><div>Copy-pasting prompts and files manually between Gemini, Claude, Codex, and Antigravity.</div></li>
+          <li><span>✕</span><div>Checking "did that sync?" or pasting Terminal output back and forth by hand.</div></li>
+          <li><span>✕</span><div>Trusting an agent's word that a file landed instead of verifying it server-side.</div></li>
+        </ul>
+      </div>
+      <div class="compare-card new">
+        <span class="tag emerald">New Way · Verified Live Dec 18</span>
+        <h3>A Post Office With Receipts</h3>
+        <ul class="bullet-list">
+          <li><span>✓</span><div><strong>One Shared Cloud Folder:</strong> <code>Echo Handoff / Agent Bus/</code> — every agent reads and writes the same source of truth.</div></li>
+          <li><span>✓</span><div><strong>One Live Scoreboard:</strong> TinyCommand <code>Agent_Bus</code> table tracks every job, owner, status, and output link.</div></li>
+          <li><span>✓</span><div><strong>Server-Side Verification:</strong> Echo checks the actual cloud file before flipping a row to <code>Done</code>.</div></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="pillars">
+      <div class="pillar">
+        <div class="pillar-num">01 / COMMAND</div>
+        <h3>You Give One Plain Order</h3>
+        <p style="font-size:13.5px;color:var(--text-muted);margin-top:4px;">Speak naturally to Echo or Antigravity. No formatting gymnastics.</p>
+      </div>
+      <div class="pillar">
+        <div class="pillar-num">02 / DISPATCH</div>
+        <h3>Work Order Hits the Bus</h3>
+        <p style="font-size:13.5px;color:var(--text-muted);margin-top:4px;">A structured <code>TASK</code> file drops into the right lane + logs to TinyCommand.</p>
+      </div>
+      <div class="pillar">
+        <div class="pillar-num">03 / RECEIPT</div>
+        <h3>Verified Before You See It</h3>
+        <p style="font-size:13.5px;color:var(--text-muted);margin-top:4px;">Workers drop a <code>RESULT</code> with proof; Echo verifies it server-side and reports back.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: YOUR SEATS -->
+  <section class="slide" data-index="1">
+    <span class="eyebrow">Slide 2 of 6 · Interactive Roster</span>
+    <h2>Meet Your Orchestrators &amp; Conductors</h2>
+    <p class="lead">Tap any seat to inspect its exact role, what hands it holds, its live status today, and when you should talk to it.</p>
+
+    <div class="seat-layout">
+      <div class="seat-grid" id="seatGrid"></div>
+      <div class="seat-detail" id="seatDetail"></div>
+    </div>
+  </section>
+
+  <!-- SLIDE 3: INTERACTIVE JOB FLOW -->
+  <section class="slide" data-index="2">
+    <span class="eyebrow">Slide 3 of 6 · Live Relay Simulator</span>
+    <h2>How One Job Flows End-to-End</h2>
+    <p class="lead">Watch how a real request moves from your voice at Seat 0 through Echo, the Agent Bus, Antigravity, and Gemini Desktop — and back with a verified receipt.</p>
+
+    <div class="sim-controls">
+      <button class="btn primary" id="runSimBtn">▶ Auto-Play Full Relay</button>
+      <button class="btn" id="stepSimBtn">Next Step →</button>
+      <button class="btn" id="resetSimBtn">Reset</button>
+    </div>
+
+    <div class="flow-track" id="flowTrack">
+      <button class="flow-step active" data-step="0" type="button">
+        <div class="step-num">STEP 01</div>
+        <div class="step-title">You Give the Order</div>
+        <div class="step-actor">Seat 0 (Jason) → Echo</div>
+        <div class="step-desc">One plain-English message from your iPad or Mac. No copying, no formatting.</div>
+      </button>
+      <button class="flow-step" data-step="1" type="button">
+        <div class="step-num">STEP 02</div>
+        <div class="step-title">Dispatch &amp; Log</div>
+        <div class="step-actor">Echo → Agent Bus + TinyCommand</div>
+        <div class="step-desc">Echo writes <code>TASK-….md</code> into the cloud folder and adds a <code>Queued</code> row to <code>Agent_Bus</code>.</div>
+      </button>
+      <button class="flow-step" data-step="2" type="button">
+        <div class="step-num">STEP 03</div>
+        <div class="step-title">Wake &amp; Execute</div>
+        <div class="step-actor">Antigravity (cua-driver) → Worker</div>
+        <div class="step-desc">Antigravity pokes Gemini Desktop (or runs Muse/MausBot). Worker executes and writes <code>RESULT-….md</code>.</div>
+      </button>
+      <button class="flow-step" data-step="3" type="button">
+        <div class="step-num">STEP 04</div>
+        <div class="step-title">Verify &amp; Report</div>
+        <div class="step-actor">Echo → Server-Side Check → Seat 0</div>
+        <div class="step-desc">Echo reads the actual cloud file, checks the proof, flips TinyCommand to <code>Done</code>, and briefs you.</div>
+      </button>
+    </div>
+
+    <div class="sim-inspector" id="simInspector"></div>
+  </section>
+
+  <!-- SLIDE 4: THE HONEST ASTERISK -->
+  <section class="slide" data-index="3">
+    <span class="eyebrow">Slide 4 of 6 · The Honest Limit</span>
+    <h2>Mailbox vs. Phone Line (And What Comes Next)</h2>
+    <p class="lead">The road is built and verified — with one honest asterisk you should understand so nothing ever surprises you.</p>
+
+    <div class="grid-2" style="margin-bottom:16px;">
+      <div class="card" style="border-color:rgba(245,185,66,0.35);">
+        <span class="tag gold">Today · Live Reality</span>
+        <h3>The Bus Is a Mailbox, Not a Phone Line</h3>
+        <p>When Echo drops a <code>TASK</code> file into Google Drive, it sits safely in the folder until the worker looks. <strong>Gemini Desktop does not poll Drive on its own</strong> — something has to tap it on the shoulder.</p>
+        <div class="diagram-row">
+          <div class="node">Echo drops TASK</div>
+          <div class="arrow">→</div>
+          <div class="node" style="border-color:var(--cyan);color:var(--cyan);">Antigravity pokes via cua-driver</div>
+          <div class="arrow">→</div>
+          <div class="node" style="border-color:var(--emerald);color:var(--emerald);">Gemini writes RESULT</div>
+        </div>
+      </div>
+
+      <div class="card" style="border-color:rgba(56,189,248,0.35);">
+        <span class="tag cyan">Phase 3 · Permanent Fix</span>
+        <h3><code>Bus_Watchdog</code> (Zero Wake-Up Needed)</h3>
+        <p>A lightweight scheduled checker watches <code>to-gemini/</code> and <code>to-antigravity/</code> every minute. When a new <code>TASK</code> lands, it automatically triggers the right agent — turning the mailbox into a true phone line.</p>
+        <div class="diagram-row">
+          <div class="node">New TASK lands</div>
+          <div class="arrow">→</div>
+          <div class="node" style="border-color:var(--violet);color:var(--violet);">Bus_Watchdog detects</div>
+          <div class="arrow">→</div>
+          <div class="node" style="border-color:var(--emerald);color:var(--emerald);">Auto-wakes worker</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Why We Never Trust a Local Folder Cache as Proof</h3>
+      <p style="margin-top:6px;">
+        Desktop Drive mounts can lag behind the cloud. That's why <strong>Echo verifies every delivery server-side through the Drive API</strong> and <strong>Gemini reads/writes directly in the cloud</strong>. Only the cloud receipt + TinyCommand scoreboard counts as done.
+      </p>
+    </div>
+  </section>
+
+  <!-- SLIDE 5: WHO DO I TALK TO? -->
+  <section class="slide" data-index="4">
+    <span class="eyebrow">Slide 5 of 6 · Command Router</span>
+    <h2>"Who Do I Talk To?" Cheat Sheet</h2>
+    <p class="lead">Tap what you want to accomplish right now — this shows the exact seat to message, why, and a ready-to-copy starter command.</p>
+
+    <div class="scenario-grid" id="scenarioGrid"></div>
+    <div class="router-output" id="routerOutput"></div>
+  </section>
+
+  <!-- SLIDE 6: GUARDRAILS & LIVE MAP -->
+  <section class="slide" data-index="5">
+    <span class="eyebrow">Slide 6 of 6 · Hard Guardrails &amp; Live Map</span>
+    <h2>The 3 Non-Negotiable Laws + Live Bus Map</h2>
+    <p class="lead">These rules are baked into every hop of your Agent Bus so autonomy stays fast, safe, and under Seat 0 control.</p>
+
+    <div class="grid-3" style="margin-bottom:18px;">
+      <div class="card" style="border-color:rgba(251,113,133,0.35);">
+        <span class="tag rose">Law 01 · Approval Gate</span>
+        <h3>Seat 0 Approves High-Stakes Moves</h3>
+        <p>No live deploys, external emails/SMS/posts, destructive deletions, or paid API spend without your explicit green light (<code>Needs Approval: Yes</code>).</p>
+      </div>
+      <div class="card" style="border-color:rgba(245,185,66,0.35);">
+        <span class="tag gold">Law 02 · Anti-Loop</span>
+        <h3>Max-Hop Cap = 5 Turns</h3>
+        <p>Every task envelope increments <code>hop</code>. If any bot sees <code>hop &gt;= 5</code>, it halts immediately and escalates to you — zero infinite bot-to-bot loops.</p>
+      </div>
+      <div class="card" style="border-color:rgba(52,211,153,0.35);">
+        <span class="tag emerald">Law 03 · Zero Secrets</span>
+        <h3>Never Put Keys on the Bus</h3>
+        <p>API keys, bearer tokens, webhook URLs, and <code>.env</code> values never go into Drive files, TinyCommand rows, or chat logs.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Verified Canonical Bus Architecture (Dec 18, 2026)</h3>
+      <div class="coord-list">
+        <div class="coord-item">
+          <div class="coord-head">
+            <span class="coord-name">Agent Bus Root Folder</span>
+            <span class="status-dot status-live">LIVE</span>
+          </div>
+          <div class="coord-meta">Inside Echo Handoff (Workspace Owner · Personal = Editor)</div>
+          <div class="coord-id">Google Drive · Echo Handoff / Agent Bus</div>
+        </div>
+        <div class="coord-item">
+          <div class="coord-head">
+            <span class="coord-name">Bus Lanes</span>
+            <span class="status-dot status-live">VERIFIED</span>
+          </div>
+          <div class="coord-meta">Task intake, verified replies, archive, and audit ledger</div>
+          <div class="coord-id">to-gemini/ · to-antigravity/ · archive/ · audit-log.md</div>
+        </div>
+        <div class="coord-item">
+          <div class="coord-head">
+            <span class="coord-name">TinyCommand Scoreboard</span>
+            <span class="status-dot status-live">LIVE</span>
+          </div>
+          <div class="coord-meta">Shared status ledger across Echo, Antigravity, and Codex</div>
+          <div class="coord-id">Tiny Table: Agent_Bus (Queued / In Progress / Needs Approval / Done / Blocked)</div>
+        </div>
+        <div class="coord-item">
+          <div class="coord-head">
+            <span class="coord-name">Local Mac Workers</span>
+            <span class="status-dot status-ready">READY</span>
+          </div>
+          <div class="coord-meta">Headless CLI + local supervisor door + background GUI trigger</div>
+          <div class="coord-id">Antigravity (cua-driver) · Muse CLI · MausBot (202 Proven) · 2015 Pro Vault</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="deck-footer" role="navigation" aria-label="Slide Controls">
+  <button id="prevBtn" type="button">← Prev</button>
+  <span class="progress-text" id="progressText">1 / 6</span>
+  <button id="nextBtn" type="button">Next →</button>
+</div>
+
+<script src="./app.js" defer></script>
+</body>
+</html>
